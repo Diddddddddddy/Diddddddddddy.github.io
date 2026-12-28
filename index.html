@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sven</title>
+  <meta name="description" content="Sven · 同济大学 · AI 产品 / Agent 开发" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 画布 1：后续项目页远景血色天幕与巨型地平线蚀环 -->
+  <canvas id="bgAtmosphereCanvas" aria-hidden="true"></canvas>
+  <!-- 画布 2：首屏《蚀之刻》全景主日蚀（翻离首屏时 GPU 整体离场，纯黑不发灰） -->
+  <canvas id="eclipseHeroCanvas" aria-hidden="true"></canvas>
+  <!-- 画布 3：前景特效层（离场页面日蚀吞噬粒子流 + 鼠标光碎屑 + 点击波纹，pointer-events: none） -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- 极简浮动顶栏 -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#slide-0">Sven</a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#slide-1">作品</a>
+        <a href="#slide-5">能力与联系</a>
+      </nav>
+      <div class="top-tools">
+        <button class="text-toggle" id="eclipseToggle" type="button" title="开关动效">日蚀</button>
+        <button class="text-toggle" id="themeToggle" type="button" title="切换深浅色">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 右侧极简翻页刻度轨（实时高亮当前页，支持点击直达） -->
+  <aside class="slide-rail" id="slideRail" aria-label="分页导航">
+    <button class="rail-item active" type="button" data-goto="0" aria-label="第 0 页：首页"><span class="rail-no">00</span><i class="rail-bar"></i></button>
+    <button class="rail-item" type="button" data-goto="1" aria-label="第 1 页：招采智能体"><span class="rail-no">01</span><i class="rail-bar"></i></button>
+    <button class="rail-item" type="button" data-goto="2" aria-label="第 2 页：织机"><span class="rail-no">02</span><i class="rail-bar"></i></button>
+    <button class="rail-item" type="button" data-goto="3" aria-label="第 3 页：响一声"><span class="rail-no">03</span><i class="rail-bar"></i></button>
+    <button class="rail-item" type="button" data-goto="4" aria-label="第 4 页：火灾监控"><span class="rail-no">04</span><i class="rail-bar"></i></button>
+    <button class="rail-item" type="button" data-goto="5" aria-label="第 5 页：能力与联系"><span class="rail-no">05</span><i class="rail-bar"></i></button>
+  </aside>
+
+  <!-- ==================== 全屏逐页展示容器（抖音式阻尼翻页 + 日蚀吞噬粒子） ==================== -->
+  <main class="deck" id="deck">
+    <div class="deck-track" id="deckTrack">
+    <!-- ==================== SLIDE 00：首屏《蚀之刻》+ 竖版 3D 猎人执照 ==================== -->
+    <section class="slide slide-hero is-active" id="slide-0" data-slide="0">
+      <div class="wrap hero-grid reveal">
+        <div class="hero-copy">
+          <p class="hero-kicker">同济大学</p>
+          <h1 class="hero-title">Sven</h1>
+          <blockquote class="hero-quote">「人类的赞歌，是勇气的赞歌。」</blockquote>
+          <p class="hero-intent"><span>求职意向</span>AI 产品 · Agent 开发</p>
+          <div class="hero-links">
+            <a class="icon-link" href="https://github.com/Diddddddddddy" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <button class="icon-link" type="button" data-copy-email="true" aria-label="复制联系邮箱">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+              <span>邮箱</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1:1 竖版 3D 猎人执照 -->
+        <div class="hero-card-col">
+          <div class="license-scene" id="licenseScene" data-variant="special">
+            <div class="license-card" id="licenseCard" role="button" tabindex="0" aria-label="猎人执照" aria-pressed="false">
+              <!-- 正面 -->
+              <div class="license-face license-front">
+                <div class="foil-glare" id="foilGlare" aria-hidden="true"></div>
+                <div class="hxh-outer">
+                  <div class="hxh-upper">
+                    <div class="hxh-emblem-frame">
+                      <svg class="hxh-xx-svg" viewBox="0 0 220 132" fill="none" aria-hidden="true">
+                        <path d="M22 14 H66 M154 14 H198 M22 118 H66 M154 118 H198 M82 14 H138 M82 118 H138" stroke="#111215" stroke-width="4.5" stroke-linecap="square"/>
+                        <path d="M44 14 L98 118" stroke="#111215" stroke-width="5.5"/>
+                        <path d="M108 14 L42 118" stroke="#111215" stroke-width="11"/>
+                        <path d="M112 14 L178 118" stroke="#111215" stroke-width="11"/>
+                        <path d="M176 14 L122 118" stroke="#111215" stroke-width="5.5"/>
+                        <polygon points="110,18 140,66 110,114 80,66" fill="#C81E2B"/>
+                        <path d="M110 18 L140 66 L110 114 L80 66 Z" stroke="#111215" stroke-width="3.5" fill="none"/>
+                      </svg>
+                    </div>
+                    <div class="hxh-holo-strip" aria-hidden="true">
+                      <span class="holo-hatch"></span>
+                      <span class="holo-sheen"></span>
+                      <span class="holo-hatch"></span>
+                    </div>
+                  </div>
+                  <div class="hxh-lower">
+                    <div class="hxh-script-box" aria-label="Hunter License">
+                      <svg class="hxh-script-svg" viewBox="0 0 210 28" fill="none" aria-hidden="true">
+                        <g stroke="#181b22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 7 H24 M18 7 V21 M11 21 H25"/>
+                          <path d="M35 20 L45 8"/><circle cx="35" cy="10" r="1.8" fill="#181b22"/><circle cx="45" cy="18" r="1.8" fill="#181b22"/>
+                          <path d="M56 20 H70 M63 8 V20"/>
+                          <path d="M80 9 L91 19 M91 9 L80 19"/>
+                          <path d="M101 8 H112 V20"/>
+                          <circle cx="124" cy="14" r="2.4" fill="#181b22"/>
+                          <path d="M137 8 L137 16 H148 M144 10 V21"/>
+                          <path d="M158 20 L168 8"/><circle cx="158" cy="10" r="1.8" fill="#181b22"/><circle cx="168" cy="18" r="1.8" fill="#181b22"/>
+                          <path d="M181 8 L192 14 L181 21 M192 7 V21"/>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="hxh-lines">
+                      <div class="hxh-line"><span>NAME</span><strong>Sven</strong></div>
+                      <div class="hxh-line"><span>UNIV</span><strong>同济大学</strong></div>
+                      <div class="hxh-line"><span>ROLE</span><strong>AI 产品 / Agent 开发</strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 背面 -->
+              <div class="license-face license-back">
+                <div class="foil-glare" id="foilGlareBack" aria-hidden="true"></div>
+                <div class="back-classic-wrap">
+                  <!-- 背景淡印 XX 防伪水印 -->
+                  <svg class="back-watermark" viewBox="0 0 220 132" fill="none" aria-hidden="true">
+                    <path d="M44 14 L98 118 M108 14 L42 118 M112 14 L178 118 M176 14 L122 118" stroke="#142230" stroke-width="8"/>
+                    <polygon points="110,18 140,66 110,114 80,66" fill="#C81E2B"/>
+                  </svg>
+
+                  <div class="punch-col" aria-hidden="true">
+                    <div class="punch-group"><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="punch-group"><i></i><i></i><i></i></div>
+                    <div class="punch-group"><i></i><i></i><i></i><i></i></div>
+                  </div>
+
+                  <div class="back-classic-main">
+                    <div class="back-id">
+                      <strong>Sven</strong>
+                      <span>同济大学</span>
+                      <small>AI 产品 · Agent 开发</small>
+                    </div>
+
+                    <!-- 中部实体卡结构：金属芯片 + 极简能力印记 + 防伪条码 -->
+                    <div class="back-mid">
+                      <div class="back-chip-row">
+                        <svg class="back-chip" viewBox="0 0 54 40" fill="none" aria-hidden="true">
+                          <rect x="1" y="1" width="52" height="38" rx="6" fill="url(#backChipGold)" stroke="#8B6914" stroke-width="1.3"/>
+                          <line x1="18" y1="1" x2="18" y2="39" stroke="#7A5A10" stroke-width="1.2"/>
+                          <line x1="36" y1="1" x2="36" y2="39" stroke="#7A5A10" stroke-width="1.2"/>
+                          <line x1="1" y1="14" x2="18" y2="14" stroke="#7A5A10" stroke-width="1.2"/>
+                          <line x1="1" y1="26" x2="18" y2="26" stroke="#7A5A10" stroke-width="1.2"/>
+                          <line x1="36" y1="14" x2="53" y2="14" stroke="#7A5A10" stroke-width="1.2"/>
+                          <line x1="36" y1="26" x2="53" y2="26" stroke="#7A5A10" stroke-width="1.2"/>
+                          <rect x="21" y="12" width="12" height="16" rx="2" stroke="#7A5A10" stroke-width="1.2"/>
+                          <defs>
+                            <linearGradient id="backChipGold" x1="0" y1="0" x2="54" y2="40" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stop-color="#F7DF8D"/>
+                              <stop offset="50%" stop-color="#D4A63A"/>
+                              <stop offset="100%" stop-color="#F5D77A"/>
+                            </linearGradient>
+                          </defs>
+                        </svg>
+                        <div class="back-seal">
+                          <span>HUNTER ID</span>
+                          <strong>NO. 0419</strong>
+                        </div>
+                      </div>
+
+                      <div class="back-tags">
+                        <span>Agent</span>
+                        <span>RAG</span>
+                        <span>原型</span>
+                        <span>评测</span>
+                      </div>
+
+                      <div class="back-barcode-box" aria-hidden="true">
+                        <div class="back-barcode"></div>
+                        <span>TONGJI // BUILDER</span>
+                      </div>
+                    </div>
+
+                    <div class="back-btns">
+                      <button class="back-btn back-btn-fill" type="button" data-copy-email="true" data-stop-flip="true">邮箱</button>
+                      <a class="back-btn" href="https://github.com/Diddddddddddy" target="_blank" rel="noopener noreferrer" data-stop-flip="true">GitHub ↗</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="back-special-wrap">
+                  <svg class="back-special-svg" viewBox="0 0 260 412" preserveAspectRatio="none" aria-hidden="true">
+                    <rect width="260" height="412" fill="#E81E25"/>
+                    <polygon points="10,46 250,46 130,398" fill="#A08BFF"/>
+                    <polygon points="120,2 140,2 130,22" fill="#121215"/>
+                    <line x1="130" y1="16" x2="130" y2="294" stroke="#121215" stroke-width="2.6"/>
+                    <line x1="20" y1="294" x2="240" y2="294" stroke="#121215" stroke-width="2.6"/>
+                    <polygon points="10,278 10,310 34,294" fill="#121215"/>
+                    <polygon points="250,278 250,310 226,294" fill="#121215"/>
+                    <g stroke="#121215" stroke-width="2.8" fill="none">
+                      <line x1="24" y1="68" x2="112" y2="262"/>
+                      <line x1="112" y1="68" x2="24" y2="262"/>
+                      <line x1="16" y1="68" x2="36" y2="68"/>
+                      <line x1="100" y1="68" x2="120" y2="68"/>
+                      <line x1="16" y1="262" x2="36" y2="262"/>
+                      <line x1="100" y1="262" x2="120" y2="262"/>
+                      <line x1="148" y1="68" x2="236" y2="262"/>
+                      <line x1="236" y1="68" x2="148" y2="262"/>
+                      <line x1="140" y1="68" x2="160" y2="68"/>
+                      <line x1="224" y1="68" x2="244" y2="68"/>
+                      <line x1="140" y1="262" x2="160" y2="262"/>
+                      <line x1="224" y1="262" x2="244" y2="262"/>
+                    </g>
+                  </svg>
+                  <div class="back-special-dock">
+                    <button class="dock-btn dock-btn-fill" type="button" data-copy-email="true" data-stop-flip="true">邮箱</button>
+                    <a class="dock-btn" href="https://github.com/Diddddddddddy" target="_blank" rel="noopener noreferrer" data-stop-flip="true">GitHub ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-bar">
+            <div class="card-modes" role="group" aria-label="切换执照样式">
+              <button class="mode-link" type="button" data-variant="classic">蓝白</button>
+              <span class="dot-sep">/</span>
+              <button class="mode-link active" type="button" data-variant="special">红紫</button>
+            </div>
+            <button class="flip-icon-btn" id="flipToggleBtn" type="button" title="翻转" aria-label="翻转猎人执照">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部居中极简翻页光束 -->
+      <button class="scroll-cue" type="button" data-goto="1" aria-label="下一页">
+        <span class="scroll-line"></span>
+      </button>
+    </section>
+
+    <!-- ==================== SLIDE 01：招采智能体工作台 ==================== -->
+    <section class="slide slide-work" id="slide-1" data-slide="1">
+      <div class="slide-bg-num" aria-hidden="true">01</div>
+      <div class="wrap work-stage reveal">
+        <div class="work-text">
+          <div class="work-meta">
+            <span class="work-num">01 / 04</span>
+            <span class="work-tag">ToB Agent · 已上线试用</span>
+          </div>
+          <h2 class="work-title">招采智能体工作台</h2>
+          <p class="work-prose">
+            V0 一键生成被甲方否决后，重构为原文对照 + 选区改写工作台。高风险章节启用主动取证（贵 <strong>6.5×</strong>，响应 <strong>86.5% → 94.6%</strong>），其余走规则与解析。
+          </p>
+          <div class="work-facts">
+            <span>字错率 17.66% → 0.28%</span>
+            <span>192 页 / 92 表</span>
+            <span>四级 Skill 继承</span>
+          </div>
+        </div>
+
+        <div class="work-demo">
+          <div class="demo-caption">
+            <span>演进取舍</span>
+            <span class="mono-quiet">B 端实测</span>
+          </div>
+          <div class="seg-tabs" role="tablist">
+            <button class="seg-btn" type="button" role="tab" data-stage="v0" aria-selected="false">V0 一键生成</button>
+            <button class="seg-btn active" type="button" role="tab" data-stage="v1" aria-selected="true">V1 工作台</button>
+            <button class="seg-btn" type="button" role="tab" data-stage="v2" aria-selected="false">V2 解析与目录</button>
+          </div>
+          <p class="seg-note" id="pivotReadout">
+            拆成六环节人机协同：原文对照、选区改写、候选稿采纳，AI 起草、业务拍板。
+          </p>
+          <div class="cost-chart">
+            <div class="cost-row">
+              <span class="cost-lbl">规则校验</span>
+              <div class="cost-bar"><i class="bar-dim" style="width: 12%"></i></div>
+              <span class="cost-num">0 成本</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-lbl">文档解析</span>
+              <div class="cost-bar"><i class="bar-mid" style="width: 24%"></i></div>
+              <span class="cost-num">错字 0.28%</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-lbl">常规生成</span>
+              <div class="cost-bar"><i class="bar-light" style="width: 46%"></i></div>
+              <span class="cost-num">1× · 86.5%</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-lbl">主动取证</span>
+              <div class="cost-bar"><i class="bar-red" style="width: 96%"></i></div>
+              <span class="cost-num num-red">6.5× · 94.6%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02：织机 · 网文写作台 ==================== -->
+    <section class="slide slide-work" id="slide-2" data-slide="2">
+      <div class="slide-bg-num" aria-hidden="true">02</div>
+      <div class="wrap work-stage work-stage-flip reveal">
+        <div class="work-text">
+          <div class="work-meta">
+            <span class="work-num">02 / 04</span>
+            <span class="work-tag">MIT 开源 · TypeScript / Vue 3 / SQLite</span>
+          </div>
+          <h2 class="work-title">织机 · 网文写作台</h2>
+          <p class="work-prose">
+            本地优先的长篇网文工作台。用“截至第 N 章”防剧透滑块限制 AI 视野，配 <strong>15+</strong> 条 0-LLM 规则锁死时间线与人物生死，通过 <strong>84 章</strong>连续压测。
+          </p>
+          <div class="work-links">
+            <a class="inline-cta" href="https://github.com/Diddddddddddy/zhiji-novel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="work-demo">
+          <div class="demo-caption">
+            <span>防剧透视图</span>
+            <span class="mono-red" id="zhijiChapterBadge">第 24 章 / 84</span>
+          </div>
+          <input id="zhijiSlider" class="clean-range" type="range" min="1" max="84" value="24" aria-label="章节进度" />
+          <div class="range-marks">
+            <span>第 1 章</span>
+            <span>第 30 章</span>
+            <span>第 55 章</span>
+            <span>第 84 章</span>
+          </div>
+          <div class="story-list">
+            <div class="story-item" id="spCard1">
+              <div class="story-top">
+                <strong>人物 · 沈砚</strong>
+                <span class="story-state" id="spPill1">潜伏中</span>
+              </div>
+              <span class="story-sub" id="spDesc1">第 1 章出场，未暴露身份</span>
+            </div>
+            <div class="story-item" id="spCard2">
+              <div class="story-top">
+                <strong>伏笔 · 铜牌编号</strong>
+                <span class="story-state" id="spPill2">已埋下</span>
+              </div>
+              <span class="story-sub" id="spDesc2">第 18 章埋线，第 52 章回收</span>
+            </div>
+            <div class="story-item is-locked" id="spCard3">
+              <div class="story-top">
+                <strong>真相 · 幕后主使</strong>
+                <span class="story-state" id="spPill3">第 55 章前屏蔽</span>
+              </div>
+              <span class="story-sub" id="spDesc3">对 AI 隐藏，防提前剧透</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 03：响一声 ==================== -->
+    <section class="slide slide-work" id="slide-3" data-slide="3">
+      <div class="slide-bg-num" aria-hidden="true">03</div>
+      <div class="wrap work-stage reveal">
+        <div class="work-text">
+          <div class="work-meta">
+            <span class="work-num">03 / 04</span>
+            <span class="work-tag">2026 Hack4Good · 线上 Demo</span>
+          </div>
+          <h2 class="work-title">响一声</h2>
+          <p class="work-prose">
+            适老化通话原型。放弃跟微信拼视频，退回 100% 接通的真实电话；老人端只留换人与拨打，号码由子女端远程维护，按 WCAG 2.2 做大字与热区。
+          </p>
+          <div class="work-links">
+            <a class="inline-cta" href="https://changlianxi-l5bzgqioecm.qoder.zone" target="_blank" rel="noopener noreferrer">线上 Demo ↗</a>
+            <a class="inline-cta-sub" href="https://changlianxi-l5bzgqioecm.qoder.zone/design.html" target="_blank" rel="noopener noreferrer">设计说明 ↗</a>
+          </div>
+        </div>
+
+        <div class="work-demo work-demo-center">
+          <div class="mini-phone">
+            <div class="mp-bar"></div>
+            <div class="mp-screen">
+              <div class="mp-tip">换人 · 拨打</div>
+              <div class="mp-card">
+                <div class="mp-avatar" id="mpAvatar">女</div>
+                <div class="mp-name" id="mpName">闺女 · 小琳</div>
+                <div class="mp-note" id="mpNote">昨天晚上</div>
+              </div>
+              <div class="mp-nav">
+                <button class="mp-btn" id="mpPrev" type="button">◀</button>
+                <span class="mp-idx" id="mpPager">1 / 3</span>
+                <button class="mp-btn" id="mpNext" type="button">▶</button>
+              </div>
+              <button class="mp-call" id="mpCallBtn" type="button">
+                <span id="mpCallText">拨打电话</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 04：建筑外立面火灾监控 + 地铁补充 ==================== -->
+    <section class="slide slide-work" id="slide-4" data-slide="4">
+      <div class="slide-bg-num" aria-hidden="true">04</div>
+      <div class="wrap slide-4-col reveal">
+        <div class="work-stage work-stage-flip">
+          <div class="work-text">
+            <div class="work-meta">
+              <span class="work-num">04 / 04</span>
+              <span class="work-tag">端侧多模态 · 12GB 显存</span>
+            </div>
+            <h2 class="work-title">建筑外立面火灾监控</h2>
+            <p class="work-prose">
+              复用既有防高坠监控，在隐私与 12GB 显卡约束下做视觉初筛 + 本地微调 4B 复核，预留云端接口。60 路实测火情全检出、日常干扰零误报。
+            </p>
+            <div class="work-facts">
+              <span>准确率 99.26%</span>
+              <span>负例误报 13.33% → 3.33%</span>
+              <span>最长 12.84s</span>
+              <span>8 路排队 3.95s → 1.94s</span>
+            </div>
+          </div>
+
+          <div class="work-demo">
+            <div class="demo-caption">
+              <span>检测链路</span>
+              <div class="inline-switch">
+                <button class="sw-btn active" type="button" data-fire-mode="edge">本地 12GB</button>
+                <span>/</span>
+                <button class="sw-btn" type="button" data-fire-mode="cloud">云端</button>
+              </div>
+            </div>
+            <ol class="flow-list">
+              <li><span class="fl-no">01</span><div><strong>防高坠镜头</strong><span>复用既有设备</span></div></li>
+              <li><span class="fl-no">02</span><div><strong>视觉初筛</strong><span>过滤常态画面</span></div></li>
+              <li class="fl-focus"><span class="fl-no">03</span><div><strong id="fireModelTitle">本地 4B 复核</strong><span id="fireModelSub">12GB · 视频不出小区</span></div></li>
+              <li><span class="fl-no">04</span><div><strong>告警推送</strong><span>≤12.84s · 断网补传</span></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 底部极简一行附记：地铁转向架 -->
+        <div class="other-work">
+          <span class="work-num">05</span>
+          <div class="other-main">
+            <strong>地铁列车转向架故障检测</strong>
+            <span>15 类故障 · 平均检出 95.8% · 重大零漏报 · 误报 0.17–0.50 / 节</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 05：能力六边形 + 极简联系底栏 ==================== -->
+    <section class="slide slide-finale" id="slide-5" data-slide="5">
+      <div class="wrap finale-layout reveal">
+        <div class="finale-top">
+          <div class="section-intro">
+            <span class="sec-idx">NEN // CAPABILITY</span>
+            <h2>能力</h2>
+          </div>
+
+          <div class="radar-grid">
+            <div class="radar-canvas-col">
+              <svg class="nen-svg" viewBox="0 0 420 360" role="img" aria-label="能力六边形">
+                <g class="nen-grid">
+                  <polygon points="210,44 328,112 328,248 210,316 92,248 92,112" />
+                  <polygon points="210,89 289,135 289,225 210,271 131,225 131,135" />
+                  <polygon points="210,135 249,158 249,202 210,225 171,202 171,158" />
+                  <line x1="210" y1="44" x2="210" y2="316" />
+                  <line x1="328" y1="112" x2="92" y2="248" />
+                  <line x1="328" y1="248" x2="92" y2="112" />
+                </g>
+                <polygon class="nen-poly" points="210,58 315,120 313,242 210,298 106,240 111,123" />
+
+                <g class="nen-node active" data-axis="0" tabindex="0" role="button" aria-label="需求界定">
+                  <circle class="nen-hit" cx="210" cy="44" r="24" />
+                  <circle class="nen-ring" cx="210" cy="44" r="10" />
+                  <circle class="nen-dot" cx="210" cy="44" r="5" />
+                  <text x="210" y="22" text-anchor="middle">需求界定</text>
+                </g>
+                <g class="nen-node" data-axis="1" tabindex="0" role="button" aria-label="Agent 成本">
+                  <circle class="nen-hit" cx="328" cy="112" r="24" />
+                  <circle class="nen-ring" cx="328" cy="112" r="10" />
+                  <circle class="nen-dot" cx="328" cy="112" r="5" />
+                  <text x="345" y="108" text-anchor="start">Agent 成本</text>
+                </g>
+                <g class="nen-node" data-axis="2" tabindex="0" role="button" aria-label="交互原型">
+                  <circle class="nen-hit" cx="328" cy="248" r="24" />
+                  <circle class="nen-ring" cx="328" cy="248" r="10" />
+                  <circle class="nen-dot" cx="328" cy="248" r="5" />
+                  <text x="345" y="254" text-anchor="start">交互原型</text>
+                </g>
+                <g class="nen-node" data-axis="3" tabindex="0" role="button" aria-label="评测调优">
+                  <circle class="nen-hit" cx="210" cy="316" r="24" />
+                  <circle class="nen-ring" cx="210" cy="316" r="10" />
+                  <circle class="nen-dot" cx="210" cy="316" r="5" />
+                  <text x="210" y="344" text-anchor="middle">评测调优</text>
+                </g>
+                <g class="nen-node" data-axis="4" tabindex="0" role="button" aria-label="工程落地">
+                  <circle class="nen-hit" cx="92" cy="248" r="24" />
+                  <circle class="nen-ring" cx="92" cy="248" r="10" />
+                  <circle class="nen-dot" cx="92" cy="248" r="5" />
+                  <text x="75" y="254" text-anchor="end">工程落地</text>
+                </g>
+                <g class="nen-node" data-axis="5" tabindex="0" role="button" aria-label="跨方推进">
+                  <circle class="nen-hit" cx="92" cy="112" r="24" />
+                  <circle class="nen-ring" cx="92" cy="112" r="10" />
+                  <circle class="nen-dot" cx="92" cy="112" r="5" />
+                  <text x="75" y="108" text-anchor="end">跨方推进</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="radar-info">
+              <div class="ri-head">
+                <span class="mono-quiet" id="ndIdx">01 / 06</span>
+                <h3 id="ndTitle">需求界定</h3>
+              </div>
+              <ul class="proof-list" id="ndProofs"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部联系条直接收口，不再多留半页空白 -->
+        <div class="finale-contact">
+          <div class="fc-left">
+            <span class="sec-idx">CONTACT</span>
+            <strong>联系</strong>
+          </div>
+          <div class="contact-chips">
+            <button class="contact-chip" type="button" data-copy-email="true" aria-label="复制邮箱">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+              <span class="chip-val" id="maskedEmailLabel">Email</span>
+              <svg class="chip-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <a class="contact-chip" href="https://github.com/Diddddddddddy" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              <span class="chip-val">Diddddddddddy</span>
+              <span class="chip-arrow">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
